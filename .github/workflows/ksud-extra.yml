@@ -32,20 +32,19 @@ jobs:
       if: ${{ inputs.pack_lkm }}
       run: |
         cp aarch64-android*-lkm/*_kernelsu.ko ./userspace/ksud/bin/aarch64/
-        cp x86_64-android*-lkm/*_kernelsu.ko ./userspace/ksud/bin/x86_64/
     
     - name: Prepare ksuinit
       if: ${{ inputs.pack_ksuinit }}
       run: |
         mv ksuinit-aarch64/ksuinit ./userspace/ksud/bin/aarch64/
-        mv ksuinit-x86_64/ksuinit ./userspace/ksud/bin/x86_64/
-        mv ksuinit-riscv64/ksuinit ./userspace/ksud/bin/riscv64/
         
     - name: Setup rustup
+      env:
+        TARGET: ${{ inputs.target }}
       run: |
         rustup update stable
-        if [[ ${{ inputs.target }} == *"-apple-darwin" ]]; then
-          rustup target add ${{ inputs.target }}
+        if [[ "$TARGET" == *-apple-darwin ]]; then
+          rustup target add "$TARGET"
         fi
     - uses: Swatinem/rust-cache@v2
       with:
@@ -64,6 +63,8 @@ jobs:
           userspace/ksud/src/lkm_image_bootstrap.S
 
     - name: Build ksud
+      env:
+        KSU_PACKAGE_NAME: 'me.weishu.kernelsu'
       run: CROSS_NO_WARNINGS=0 cross build --target ${{ inputs.target }} --release --manifest-path ./userspace/ksud/Cargo.toml
 
     - name: Upload ksud artifact

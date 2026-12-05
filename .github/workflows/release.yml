@@ -5,6 +5,9 @@ on:
       - "v*"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-manager:
     uses: ./.github/workflows/build-manager.yml
@@ -53,8 +56,10 @@ jobs:
                 echo "----- Rename $dir -----"
                 lkm_platform_name=$(basename "$dir")
                 lkm_platform_name="lkm-${lkm_platform_name%-lkm}_kernelsu.ko"
-                KO="$(ls $dir/*_kernelsu.ko)"
-                mv "$KO" "lkm/$lkm_platform_name"
+                for KO in "$dir"/*_kernelsu.ko; do
+                  test -f "$KO"
+                  mv "$KO" "lkm/$lkm_platform_name"
+                done
             fi
           done
 
@@ -64,6 +69,7 @@ jobs:
       - name: release
         uses: softprops/action-gh-release@v3
         with:
+          fail_on_unmatched_files: true
           files: |
             manager/*.apk
             lkm/lkm-*_kernelsu.ko

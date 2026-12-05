@@ -9,12 +9,11 @@ permissions:
   contents: write
 
 jobs:
-  build-manager:
-    uses: ./.github/workflows/build-manager.yml
-    secrets: inherit
+  build:
+    uses: ./.github/workflows/build.yml
   release:
     needs:
-      - build-manager
+      - build
     runs-on: ubuntu-latest
     steps:
       - name: Download artifacts
@@ -71,7 +70,6 @@ jobs:
         with:
           fail_on_unmatched_files: true
           files: |
-            manager/*.apk
             lkm/lkm-*_kernelsu.ko
             ksud/ksud-*
             ksuinit/*
